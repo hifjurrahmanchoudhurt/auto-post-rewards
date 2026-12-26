@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.py[cod]
+*.db
+*.db-journal
+data/
+uploads/
+inbox/*
+!inbox/.gitkeep
+.venv/
+venv/

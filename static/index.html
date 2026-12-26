@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auto-Post &amp; Content Rewards Hub</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AP</div>
+        <div>
+          <h1>Auto-Post &amp; Content Rewards Hub</h1>
+          <p class="subtitle">Upload once, publish across platforms, collect links &amp; submit to Content Rewards</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span id="connPill" class="pill pill-neutral">Checking network…</span>
+        <span id="modePill" class="pill pill-neutral">Mode…</span>
+        <button id="scanBtn" class="btn btn-secondary btn-sm" type="button">Scan Now</button>
+      </div>
+    </header>
+
+    <section class="stats-row" aria-label="Queue summary">
+      <div class="stat-card">
+        <div class="stat-label">Uploaded Jobs</div>
+        <div id="statJobs" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Queued / Offline</div>
+        <div id="statQueued" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Posted Links</div>
+        <div id="statPosted" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rewards Pending</div>
+        <div id="statPending" class="stat-value accent-amber">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rewards Submitted</div>
+        <div id="statSubmitted" class="stat-value accent-green">0</div>
+      </div>
+    </section>
+
+    <main class="grid-main">
+      <!-- Upload Form -->
+      <section class="card upload-card">
+        <div class="card-head">
+          <h2>New Video Upload</h2>
+          <span class="muted small">Also supports drop-in via <code>inbox/</code></span>
+        </div>
+
+        <form id="uploadForm">
+          <label id="dropZone" class="dropzone" for="videoInput">
+            <input id="videoInput" type="file" accept=".mp4,.mov,.webm,.mkv,.m4v,.avi,video/*" hidden />
+            <div class="drop-title" id="dropTitle">Drop a video here or click to browse</div>
+            <div class="drop-hint" id="dropHint">MP4, MOV, WEBM, MKV — saved locally &amp; queued even if offline</div>
+          </label>
+
+          <div id="uploadProgressWrap" class="progress-wrap hidden">
+            <div class="progress-bar"><div id="uploadProgressFill" class="progress-fill"></div></div>
+            <span id="uploadProgressText" class="small muted">0%</span>
+          </div>
+
+          <div class="field">
+            <label for="titleInput">Title</label>
+            <input id="titleInput" type="text" placeholder="e.g. Incredible podcast moment" required />
+          </div>
+
+          <div class="field">
+            <label for="captionInput">Caption / Description</label>
+            <textarea id="captionInput" rows="2" placeholder="Optional description shown on each platform"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="hashtagsInput">Hashtags</label>
+            <input id="hashtagsInput" type="text" placeholder="#shorts #reels #viral" />
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="campaignInput">Campaign Name</label>
+              <input id="campaignInput" type="text" placeholder="e.g. Aspire Podcast Clip" />
+            </div>
+            <div class="field">
+              <label for="rewardsUrlInput">Content Rewards URL</label>
+              <input id="rewardsUrlInput" type="url" placeholder="https://whop.com/..." />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Target Platforms</label>
+            <div id="platformCheckboxes" class="platform-grid"></div>
+          </div>
+
+          <div class="form-footer">
+            <label class="toggle">
+              <input id="dryRunToggle" type="checkbox" checked />
+              <span>Simulation mode (Dry-Run)</span>
+            </label>
+            <button id="submitBtn" class="btn btn-primary" type="submit">Upload &amp; Queue</button>
+          </div>
+          <div id="formNotice" class="notice hidden"></div>
+        </form>
+      </section>
+
+      <!-- Platform & Offline Status -->
+      <section class="card status-card">
+        <div class="card-head">
+          <h2>Connected Platforms</h2>
+          <span class="muted small">Configured in <code>.env</code></span>
+        </div>
+        <div id="platformStatusList" class="status-list"></div>
+
+        <div class="divider"></div>
+
+        <div class="card-head tight">
+          <h2>Offline &amp; 24/7 Setup</h2>
+        </div>
+        <ul class="info-list">
+          <li><strong>No internet right now?</strong> Drop videos in <code id="watchFolderPath">./inbox</code> or upload here. Jobs stay queued as <code>offline_waiting</code> and auto-post once internet returns.</li>
+          <li><strong>PC turned off?</strong> Deploy this folder with the included <code>Dockerfile</code> / <code>docker-compose.yml</code> to any VPS or cloud server.</li>
+          <li><strong>Auto-notify links:</strong> Add Discord or Telegram keys in <code>.env</code> to receive copy-ready links on your phone immediately.</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Content Rewards Link Hub -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Content Rewards Link Hub</h2>
+          <p class="muted small">Every posted video link is captured automatically. Copy &amp; submit to your campaign, then mark submitted.</p>
+        </div>
+        <div class="head-actions">
+          <label class="toggle small">
+            <input id="pendingOnlyToggle" type="checkbox" />
+            <span>Pending only</span>
+          </label>
+          <a class="btn btn-secondary btn-sm" href="/api/links/export.json" download>Export JSON</a>
+          <a class="btn btn-secondary btn-sm" href="/api/links/export.csv" download>Export CSV</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Title / Campaign</th>
+              <th>Posted Link</th>
+              <th>Mode</th>
+              <th>Rewards Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="linksTableBody">
+            <tr><td colspan="6" class="empty">No posted links yet. Upload a video above to test the full flow.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Queue History -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Upload Queue &amp; Job History</h2>
+        <span id="lastScanLabel" class="muted small"></span>
+      </div>
+      <div id="jobsList" class="jobs-list">
+        <div class="empty">No queued jobs yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
